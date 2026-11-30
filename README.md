@@ -13,3 +13,7 @@ Public submissions enter a pending queue. Run `flask --app app pending` and `fla
 ## Using the calendar
 
 The opening month contains a recorded festival when the current month has no entries. Use the arrows, month picker, recorded-month selector or bilingual search to explore other dates. Hover or focus a marked date to preview its festivals. Select a day to read all its accounts and share a local tradition. Readers can suggest corrections and contribute significance, customs and sources for review. Historical dates stay attached to the year and place recorded.
+
+### Telugu months
+
+Choose a Gregorian year with the month picker, then choose a Telugu masam to browse its full civil-date range. The Gregorian view labels lunar month transitions. The bundled Hyderabad Amanta month ranges come from the [Jatakaphala regional calendar](https://jatakaphala.com/regional-calendar/telugu?year=2026&m=0), covering 22 January 2023 through 14 January 2029. Outside that range the Gregorian calendar remains available. A contributor's own month attribution stays with their account.

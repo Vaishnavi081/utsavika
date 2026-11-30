@@ -27,37 +27,64 @@ function moveMonth(offset) {
   day.setMonth(day.getMonth() + offset);
   return monthOf(day);
 }
-function cell(i) {
-  const day = month + '-' + pad(i);
+function masamOn(day) {
+  return lunarMonths.find(period => period.start <= day && day <= period.end);
+}
+let calendarRoute = '';
+function cell(day, lunar) {
+  const i = Number(day.slice(-2));
+  const period = masamOn(day);
+  const boundary = period?.start === day;
   const events = byDay.get(day) || [];
   const names = events.map(nameOf).join(' · ');
   const label = format(day, {dateStyle:'full'}) + (names ? ', ' + names : ', share a tradition');
   return '<td><a class="day '+(events.length ? 'occasion' : '')+'" href="#day/'+day+
     '" aria-label="'+escapeHTML(label)+'" '+(day===today?'aria-current="date"':'')+'><b>'+i+'</b>'+
+    (lunar && (i===1 || day===lunar.start) ? '<small>'+format(day,{month:'short'})+'</small>' : '')+
+    (!lunar && boundary ? '<small class="boundary" lang="te">'+period.te+'</small>' : '')+
     (events.length ? '<span class="festival">'+escapeHTML(nameOf(events[0]))+'</span>'+
     (events.length>1?'<small>+'+(events.length-1)+'</small>':'')+
     '<span class="tip" aria-hidden="true">'+escapeHTML(names)+'</span>' : '')+'</a></td>';
 }
-function calendar() {
-  const first = dateOf(month+'-01');
-  const last = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+function calendar(lunar) {
+  const start = lunar?.start || month+'-01';
+  const first = dateOf(start);
+  const lastDay = new Date(first.getFullYear(), first.getMonth()+1, 0).getDate();
+  const end = lunar?.end || month+'-'+pad(lastDay);
+  const overlapping = lunarMonths.filter(p => p.start <= end && p.end >= start);
+  const year = start.slice(0,4);
+  const options = lunarMonths.filter(p => p.start.slice(0,4)===year || p===overlapping[0]);
+  const index = lunarMonths.indexOf(lunar);
+  const route = offset => lunar ? (lunarMonths[index+offset] ? 'masam/'+lunarMonths[index+offset].start : '') : 'month/'+moveMonth(offset);
+  const arrow = (offset,label,glyph) => route(offset) ? '<a aria-label="'+label+'" href="#'+route(offset)+'">'+glyph+'</a>' : '';
+  calendarRoute = lunar ? 'masam/'+start : 'month/'+month;
   const blanks = (first.getDay()+6)%7;
   const cells = Array(blanks).fill('<td></td>');
-  for(let i=1;i<=last;i++) cells.push(cell(i));
+  for(const d=new Date(first); ; d.setDate(d.getDate()+1)){
+    const iso=monthOf(d)+'-'+pad(d.getDate());
+    if(iso>end) break;
+    cells.push(cell(iso,lunar));
+  }
   while(cells.length%7) cells.push('<td></td>');
   const rows=[];
   while(cells.length) rows.push('<tr>'+cells.splice(0,7).join('')+'</tr>');
-  const title = format(month+'-01',{month:'long',year:'numeric'});
+  const title = lunar ? lunar.te+' · '+lunar.en : format(start,{month:'long',year:'numeric'});
+  const subtitle = lunar ? [start,end].map(d=>format(d,{dateStyle:'medium'})).join(' – ') :
+    overlapping.map(p=>p.te+' · '+p.en).join(' / ');
   app.innerHTML = (message?'<p role="status" class="notice">'+message+'</p>':'')+
-    '<h1>Festival calendar</h1><p>Explore Telugu traditions by date. Hover to preview a festival, or select a day to read and contribute.</p>'+
-    '<div class="toolbar"><div class="pager"><a aria-label="Previous month" href="#month/'+moveMonth(-1)+'">‹</a><h2>'+title+
-    '</h2><a aria-label="Next month" href="#month/'+moveMonth(1)+'">›</a></div><label>Go to month<input id="jump" type="month" value="'+month+'"></label>'+
+    '<div class="masthead"><div><h1 lang="te">పండుగల క్యాలెండర్</h1><p>Telugu festival calendar</p></div><i class="muggu" aria-hidden="true"></i></div>'+
+    '<div class="toolbar"><div class="pager">'+arrow(-1,'Previous month','‹')+'<div><h2>'+title+'</h2><span>'+subtitle+'</span></div>'+arrow(1,'Next month','›')+'</div>'+
+    '<label>Gregorian month<input id="jump" type="month" value="'+month+'"></label>'+
+    (options.length?'<label>తెలుగు మాసం · Telugu month<select id="masam"><option value="">Choose a masam</option>'+options.map(p=>
+      '<option value="'+p.start+'" '+(p===lunar?'selected':'')+'>'+p.te+' · '+p.en+' ('+p.start.slice(0,4)+')</option>').join('')+'</select></label>':'')+
     '<label>Recorded months<select id="recorded"><option value="">Choose a month</option>'+months.map(m=>'<option value="'+m+'">'+
     format(m+'-01',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label></div>'+
-    '<table aria-label="'+title+' festival calendar"><thead><tr>'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<th scope="col">'+d+'</th>').join('')+
+    '<table aria-label="'+title+' festival calendar"><thead><tr>'+['సోమ Mon','మంగళ Tue','బుధ Wed','గురు Thu','శుక్ర Fri','శని Sat','ఆది Sun'].map(d=>'<th scope="col"><span lang="te">'+d.split(' ')[0]+'</span>'+d.split(' ')[1]+'</th>').join('')+
     '</tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
-    (months.includes(month)?'':'<p>No traditions have been recorded for this month. Select a date to share the first.</p>')+
+    (entries.some(r=>start<=r.day && r.day<=end)?'':'<p>No traditions have been recorded for this month. Select a date to share the first.</p>')+
     '<label>Find a festival or place<input id="search" type="search" placeholder="English or తెలుగు"></label><div id="matches" aria-live="polite"></div>';
+  const selector=app.querySelector('#masam');
+  if(selector) selector.onchange=()=>{if(selector.value) location.hash='masam/'+selector.value;};
   for(const control of app.querySelectorAll('#jump,#recorded')) control.onchange=()=>{if(control.value) location.hash='month/'+control.value;};
   app.querySelector('#search').oninput=e=>{
     const term=e.target.value.trim().toLowerCase();
@@ -78,7 +105,10 @@ function detail(r) {
 }
 function dayView(day, records) {
   month=day.slice(0,7);
-  app.innerHTML='<a href="#month/'+month+'">← Back to month</a><h1>'+format(day,{day:'numeric',month:'long',year:'numeric'})+'</h1>'+
+  const period=masamOn(day);
+  const back=calendarRoute==='masam/'+period?.start ? calendarRoute : 'month/'+month;
+  app.innerHTML='<a href="#'+back+'">← Back to month</a><h1>'+format(day,{day:'numeric',month:'long',year:'numeric'})+'</h1>'+
+    (period?'<p class="masam-line"><span lang="te">'+period.te+'</span> · '+period.en+' · Hyderabad calendar</p>':'')+
     (records.length?records.map(detail).join(''):'<p>No festival has been recorded for this date yet.</p>')+
     '<a class="action" href="#contribute/'+day+'">Share a tradition for this date</a>';
 }
@@ -86,7 +116,7 @@ function form(item, day) {
   app.innerHTML='<a href="#month/'+month+'">← Calendar</a><h1>'+(item?'Suggest a correction':'Share a tradition')+
     '</h1><p>Include a festival name and an account in Telugu or English. Each contribution goes to a reviewer before publication.</p><form>'+
     Object.entries(fields).map(([key,label])=>{
-      const value=escapeHTML(item?.[key] || (key==='day'?day:''));
+      const value=escapeHTML(item?.[key] || (key==='day'?day:key==='masam' && !item?masamOn(day)?.en || '':''));
       return '<label>'+label+(narratives.includes(key)?'<textarea maxlength="4000" name="'+key+'">'+value+'</textarea>':
         '<input name="'+key+'" maxlength="300" type="'+(key==='day'?'date':'text')+'" value="'+value+'" '+(['place','day','source'].includes(key)?'required':'')+'>')+'</label>';
     }).join('')+'<button>Submit for review</button><p role="status"></p></form>';
@@ -116,7 +146,9 @@ function render(){
   else if(view==='share'||(view==='contribute'&&validDay))form(view==='share'?item:null,view==='contribute'?id:'');
   else {
     if(view==='month'&&/^\d{4}-(0[1-9]|1[0-2])$/.test(id))month=id;
-    calendar();message='';
+    const lunar=view==='masam' ? lunarMonths.find(p=>p.start===id) : null;
+    if(lunar) month=lunar.start.slice(0,7);
+    calendar(lunar);message='';
   }
 }
 async function start(){
