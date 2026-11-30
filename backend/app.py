@@ -4,10 +4,12 @@ import secrets
 from datetime import date
 from pathlib import Path
 
+from archive import CONTEXT
+
 import click
 from flask import Flask, abort, jsonify, request
 from sqlalchemy import (Column, Integer, MetaData, Table, Text, create_engine,
-                        select, update)
+                        inspect, select, update)
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
@@ -17,6 +19,7 @@ app.config["MAX_CONTENT_LENGTH"] = 64000
 url = os.getenv("DATABASE_URL") or "sqlite:///" + os.getenv("DATABASE_PATH", str(root.parent / "utsavika.sqlite"))
 engine = create_engine(url.replace("postgresql://", "postgresql+psycopg://", 1), pool_pre_ping=True)
 fields = "en te day place community masam story telugu credit source".split()
+fields += ["significance", "customs"]
 meta = MetaData()
 entries = Table("entries", meta, Column("id", Integer, primary_key=True),
                 *(Column(k, Text) for k in fields), Column("status", Text),
@@ -27,6 +30,10 @@ def initialize():
     meta.create_all(engine)
     insert = pg_insert if engine.dialect.name == "postgresql" else sqlite_insert
     with engine.begin() as conn, (root / "festivals.csv").open(encoding="utf-8-sig") as f:
+        existing = {col["name"] for col in inspect(conn).get_columns("entries")}
+        for name in ("significance", "customs"):
+            if name not in existing:
+                conn.exec_driver_sql(f"ALTER TABLE entries ADD COLUMN {name} TEXT")
         for r in csv.DictReader(f):
             data = dict(zip(fields, (r["festival_name_en"] or r["title_en"], r["festival_name_te"] or r["title_te"],
                 r["gregorian_date"] or r["start"], "", r["community"].title(), r["telugu_masam_en"],
@@ -55,7 +62,16 @@ def health():
 def listing():
     with engine.connect() as conn:
         rows = conn.execute(select(entries).where(entries.c.status=="published").order_by(entries.c.day, entries.c.id)).mappings()
-        return jsonify([dict(row) for row in rows])
+        result = []
+        for row in rows:
+            item = dict(row)
+            context = CONTEXT.get(item["origin"])
+            if context:
+                item["significance"] = item["significance"] or context[0]
+                item["customs"] = item["customs"] or context[1]
+                item["archive_reference"] = context[2]
+            result.append(item)
+        return jsonify(result)
 
 
 @app.post("/api/submissions")
@@ -66,7 +82,7 @@ def submit():
     data = {}
     for key in fields:
         v = body.get(key,"")
-        if not isinstance(v,str) or len(v) > (4000 if key in ("story","telugu") else 300):
+        if not isinstance(v,str) or len(v) > (4000 if key in ("story","telugu","significance","customs") else 300):
             abort(422)
         data[key] = v.strip()
     try:

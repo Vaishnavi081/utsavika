@@ -9,3 +9,7 @@ Install backend/requirements.txt in a Python 3.11+ environment. From backend run
 
 ## Community review
 Public submissions enter a pending queue. Run `flask --app app pending` and `flask --app app review ID approve` or `reject` in an authorized backend environment connected to the same database. Use a separate entry for a local variation. Imported dates are historical claims from the supplied archive. Bonalu local context links to the Hyderabad District account. English navigation accompanies Telugu and English narratives.
+
+## Using the calendar
+
+The opening month contains a recorded festival when the current month has no entries. Use the arrows, month picker, recorded-month selector or bilingual search to explore other dates. Hover or focus a marked date to preview its festivals. Select a day to read all its accounts and share a local tradition. Readers can suggest corrections and contribute significance, customs and sources for review. Historical dates stay attached to the year and place recorded.

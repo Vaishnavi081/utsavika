@@ -13,7 +13,7 @@ services:
           name: utsavika-db
           property: connectionString
   - type: web
-    name: utsavika-vaishnavi081
+    name: utsavika
     runtime: static
     rootDir: frontend
     buildCommand: python3 build.py
