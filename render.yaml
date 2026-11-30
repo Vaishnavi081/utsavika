@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: utsavika-api-vaishnavi081
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: flask --app app init-db && gunicorn --bind 0.0.0.0:$PORT app:app
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: utsavika-db
+          property: connectionString
+  - type: web
+    name: utsavika-vaishnavi081
+    runtime: static
+    rootDir: frontend
+    buildCommand: python3 build.py
+    staticPublishPath: ./dist
+    envVars:
+      - key: API_URL
+        value: https://utsavika-api-vaishnavi081.onrender.com
+databases:
+  - name: utsavika-db
+    plan: free
+    ipAllowList: []

@@ -1,13 +1,11 @@
 # Utsavika · ఉత్సవిక
-A crowdsourced Telugu cultural calendar. Browse dated observances, explore a month, read Telugu and English accounts and submit local variations. Families, neighbourhoods and religious communities can describe their own practices. Oral accounts and firsthand observations are welcome.
 
-## Run
-Use Python 3.11+, install dependencies with `python -m pip install -r requirements.txt`, then run `flask --app app run`. Open http://127.0.0.1:5000. Set a persistent random SECRET_KEY and a persistent writable DATABASE_PATH before deployment. Use a production WSGI server for shared installations.
+A community-edited Telugu cultural calendar. The independent static frontend in `frontend/` calls the Flask JSON API in `backend/`. Render serves the frontend as a Static Site and runs the backend with Gunicorn. A managed PostgreSQL database stores contributions and reviews.
 
-## Editorial workflow
-Submissions and corrections enter a private queue. On the server run `flask --app app pending`, then `flask --app app review ID approve` or `flask --app app review ID reject`. Check dates with local sources, preserve contributor credit, and obtain permission before publishing someone else's account. Use a new entry for a different local observance. Corrections update an existing public entry.
+[Deploy the Blueprint on Render](https://dashboard.render.com/blueprint/new?repo=https://github.com/Vaishnavi081/utsavika). Sign in, select your workspace and apply the blueprint. If Render assigns the API a different hostname, set the static site's API_URL to its public HTTPS origin and rebuild the static site. Open the static site's assigned URL. The free Render database is time limited. Export contributions or upgrade before expiration.
 
-## Migration & review
-The Streamlit prototype rewrote a CSV on submission. Its nine supplied rows use two different sets of title and date columns. SQLite now imports both layouts once and preserves identifiers across restarts. The supplied dates remain historical archive claims, without automatic recurrence or independent verification. The interface supports Telugu text and English navigation. Search replaces the English question-answering model. The supplied files did not include months.csv. The app records contributed month names without inferring lunar dates.
+## Local development
+Install backend/requirements.txt in a Python 3.11+ environment. From backend run `flask --app app init-db` then `flask --app app run`. From frontend run `python -m http.server 8000` and visit http://localhost:8000. For SQLite, DATABASE_PATH can point to the earlier application's existing database. On Render, DATABASE_URL selects PostgreSQL. Existing private SQLite contributions require a separate migration to PostgreSQL.
 
-Bonalu local context comes from the [Hyderabad District festival account](https://hyderabad.telangana.gov.in/festival/bonalu/). A public installation still needs backups and submission rate limits. Publication of this repository does not host the service.
+## Community review
+Public submissions enter a pending queue. Run `flask --app app pending` and `flask --app app review ID approve` or `reject` in an authorized backend environment connected to the same database. Use a separate entry for a local variation. Imported dates are historical claims from the supplied archive. Bonalu local context links to the Hyderabad District account. English navigation accompanies Telugu and English narratives.
