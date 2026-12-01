@@ -1,47 +1,44 @@
+@font-face{font-family:Utsavika Telugu;src:url("assets/noto-serif-telugu.ttf") format("truetype");font-style:normal;font-weight:600;font-display:swap}
+:root{--ink:#342e24;--red:#67272d;--leaf:#284e41;--paper:#fffaf0;--rule:#d9c7a6;--gold:#f4d18c;--type:"Utsavika Telugu","Kohinoor Telugu",serif}
 *{box-sizing:border-box}
-body{margin:0;background:#faf6eb;color:#282e25;font:16px/1.55 system-ui,sans-serif}
-header{background:#204f43;color:#fff3ce;border-bottom:4px solid #d7a34b}
-nav,main,footer{max-width:1120px;margin:auto;padding:18px clamp(12px,4vw,48px)}
-nav,.toolbar,.pager{display:flex;align-items:center;gap:16px}
-nav,.toolbar{justify-content:space-between}
-.brand{font:bold 30px Georgia,serif;color:inherit;text-decoration:none}
-.brand small{font:600 12px system-ui;letter-spacing:.14em}
-a{color:#794126}
-.action,button{display:inline-block;background:#843e25;color:white;padding:10px 16px;border:0;border-radius:6px;text-decoration:none;font:inherit;cursor:pointer}
-nav .action{background:#ffe3a1;color:#342c1f}
-h1,h2,h3{font-family:Georgia,serif;line-height:1.2}
-h1{font-size:clamp(34px,5vw,56px);margin:.45em 0 .15em}
-.toolbar{flex-wrap:wrap;margin:24px 0 12px;gap:12px}
-.pager{margin-right:auto}.pager h2{margin:0;font-size:clamp(20px,3vw,32px)}.pager a{display:grid;place-items:center;width:42px;height:42px;background:#fffdf7;border:1px solid #c8bfa9;border-radius:50%;font-size:26px;text-decoration:none}
-input,select,textarea{display:block;font:inherit;padding:8px;width:100%;border:1px solid #a79f89;border-radius:5px;background:#fffdf7;color:inherit}
-label{display:block;font-weight:600}table{width:100%;table-layout:fixed;border-collapse:collapse;margin:12px 0 24px}
-th{background:#244f43;color:#fff7df;padding:8px 0;font-size:.88rem}
-td{border:1px solid #d5cbb5;background:#fffdf8;vertical-align:top;padding:0}
-td:empty{background:#eee9da}
-.day{position:relative;display:flex;flex-direction:column;gap:4px;min-height:82px;padding:8px;color:inherit;text-decoration:none}
-.day:hover,.day:focus-visible{background:#efe9d8}.occasion{background:#f4e3bd;border-top:3px solid #a55430;padding-top:5px}
-.festival{font-size:.85rem;color:#63351f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tip{display:none;position:absolute;z-index:2;bottom:80%;left:0;width:max-content;max-width:min(260px,64vw);background:#234d40;color:white;border-radius:4px;padding:6px 10px}
+body{margin:0;color:var(--ink);background:#f3ebdb;font:16px/1.55 system-ui,sans-serif}
+[lang=te],h1,h2,h3,.festival,.index-entry span{font-family:Georgia,var(--type);line-height:1.55}
+header{background:var(--paper);border-top:5px solid var(--red);border-bottom:1px solid var(--rule)}
+nav,main,footer{max-width:1190px;margin:auto;padding:16px clamp(12px,4vw,48px)}
+nav{display:flex;align-items:center;justify-content:space-between}
+.brand{text-decoration:none;color:var(--red);display:flex;align-items:baseline;gap:10px}
+.brand span{font-size:32px}.brand small{font:700 11px system-ui;letter-spacing:.18em}
+.action,button{display:inline-block;background:var(--leaf);color:white;text-decoration:none;padding:10px 16px;border:0;border-radius:5px;font:inherit;cursor:pointer}
+nav .action{display:flex;align-items:center;gap:9px}nav .action small{font-size:.82rem}
+a{color:var(--red)}main:focus{outline:none}:focus-visible{outline:3px solid #aa531b;outline-offset:2px;z-index:2}
+.masthead{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;padding:32px clamp(20px,5vw,60px);min-height:175px;background:var(--red);color:#ffefd2;border-block:6px double #c99e65}
+.masthead:before,.masthead:after{content:"";position:absolute;left:0;right:0;height:7px;background:repeating-linear-gradient(45deg,transparent 0 5px,#bd8e60 5px 7px,transparent 7px 12px),repeating-linear-gradient(-45deg,transparent 0 5px,#bd8e60 5px 7px,transparent 7px 12px);opacity:.8}
+.masthead:before{top:5px}.masthead:after{bottom:5px}
+.masthead h1{font-size:clamp(30px,4.8vw,56px);margin:0}.masthead p{font:italic clamp(16px,2vw,22px)/1.5 Georgia,serif;margin:0;color:#f3d7ad}
+.muggu{position:absolute;z-index:-1;inset:2px 1% 2px auto;width:32%;background:url(assets/chukkala-muggu.png) center/contain no-repeat}
+.calendar-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,25%);align-items:start;gap:18px;margin:18px 0}
+.calendar-sheet,.calendar-index,article,form{background:var(--paper);border:1px solid var(--rule)}
+.calendar-sheet{min-width:0;box-shadow:0 3px 0 #e4d7bd}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:center;padding:16px}
+.pager h2,.calendar-index h2{margin:0;color:var(--red)}.pager h2{font-size:clamp(23px,3vw,36px)}.pager span{color:#684832;font-size:.88rem}
+.pager a{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid var(--rule);border-radius:50%;text-decoration:none;font:28px Georgia,serif}
+table{width:100%;table-layout:fixed;border-collapse:collapse}
+th{background:var(--leaf);color:#faf4df;font-size:.7rem;letter-spacing:.04em;padding:5px 0;font-weight:500}th span{display:block;font-size:1.02rem;color:#ffdda0}
+td{padding:0;border:1px solid var(--rule);vertical-align:top}td:empty{background:#eee6d5}
+.day{position:relative;display:flex;flex-direction:column;min-height:77px;padding:6px 8px;gap:2px;text-decoration:none;color:inherit}
+.day b{font:600 1.35rem/1.2 Georgia,serif}td:last-child .day b{color:var(--red)}
+.occasion{background:#f8e1ab;box-shadow:inset 0 3px #ae772c}.occasion b{color:var(--red)}.day:hover,.day:focus-visible{background:#e9ead5}
+.festival,.boundary{color:var(--red);font-size:.83rem}.festival{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tip{display:none;position:absolute;z-index:3;bottom:85%;left:0;background:var(--leaf);color:white;padding:6px 10px;border-radius:4px;width:max-content;max-width:min(235px,64vw)}
 td:nth-child(n+5) .tip{left:auto;right:0}.occasion:hover .tip,.occasion:focus-visible .tip{display:block}
-[aria-current=date] b{text-decoration:underline;text-underline-offset:4px}
-:focus-visible{outline:3px solid #b44f16;outline-offset:1px;z-index:1}main:focus{outline:none}
-article{background:#fffdf7;border:1px solid #d5cbb5;border-left:4px solid #bf823c;padding:clamp(14px,3vw,32px);margin:18px 0;max-width:820px}
-article h2{font-size:32px;margin:0}h3{margin-bottom:4px}article p{margin:4px 0 14px;white-space:pre-line;overflow-wrap:anywhere}
-.meta,footer{color:#575c4f}.notice{background:#dfeddd;padding:12px}form,#search{max-width:680px}form label{margin:14px 0}textarea{min-height:90px}
-footer{margin-top:40px;border-top:1px solid #d5cbb5}
-@media(max-width:620px){.pager{width:100%}.toolbar label{flex:1;min-width:0}.day{min-height:60px;padding:4px}.festival{font-size:11px;max-width:100%}.brand small{display:none}th{font-size:12px}.occasion{padding-top:1px}}
-
-/* A printed almanac palette, with a dotted muggu and woven diamond trim. */
-body{background:#fbf6e8;color:#382d27}
-header{background:#622732;border-bottom:0}
-header::after{content:"";display:block;height:9px;background-color:#8c4144;background-image:linear-gradient(45deg,transparent 42%,#e1b567 43% 55%,transparent 56%),linear-gradient(-45deg,transparent 42%,#e1b567 43% 55%,transparent 56%);background-size:18px 18px;background-position:center}
-.masthead{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:3px double #b99557;padding:22px 0}
-.masthead h1{font-family:"Noto Serif Telugu","Kohinoor Telugu",serif;font-size:clamp(26px,4vw,47px);color:#702a37;line-height:1.55;margin:0}
-.masthead p{margin:0;color:#615139;font-family:Georgia,serif;font-size:1.15rem}
-.muggu{position:relative;display:block;flex:none;width:58px;height:58px;margin:0 18px;transform:rotate(45deg);border:2px solid #ad7138;border-radius:15%;background:radial-gradient(circle,#812e3b 1.6px,transparent 2px) center/13px 13px}
-.muggu::before,.muggu::after{content:"";position:absolute;inset:3px;border:2px solid #ad7138;border-radius:36%;transform:rotate(45deg)}.muggu::after{inset:12px;border-radius:20%}
-.toolbar{align-items:end}.pager{width:100%;justify-content:space-between;text-align:center}.pager span,.masam-line{color:#704133}.toolbar label{flex:1;min-width:150px}
-th span[lang=te]{display:block;color:#f7d99d;font-size:1rem}th{font-weight:500}
-.boundary{color:#6c3346;font-size:.74rem;line-height:1.4;overflow-wrap:anywhere}
-.day b{font-family:Georgia,serif;font-size:1.24rem}.occasion{background:#f9e3af}.masam-line{border-block:1px solid #d6bf91;padding:8px 0}
-@media(max-width:620px){.muggu{width:36px;height:36px;margin:0 9px}.masthead{padding:14px 0}.toolbar label{min-width:130px}.pager span{font-size:.85rem}th span[lang=te]{font-size:.85rem}.boundary{font-size:.63rem}.pager a{flex:none}}
+[aria-current=date] b{text-decoration:underline;text-underline-offset:3px}
+.calendar-index{padding:16px;border-top:4px solid var(--leaf)}.calendar-index h2{font-size:21px}.calendar-index h2 small{display:block;font:500 .84rem system-ui;color:#595649}
+.selectors{display:grid;gap:10px;padding:14px 0 18px;margin-bottom:14px;border-bottom:1px solid var(--rule)}
+label{display:block;font-size:.92rem;font-weight:600}input,select,textarea{display:block;width:100%;min-width:0;font:inherit;padding:9px;margin-top:3px;color:inherit;background:#fffdf7;border:1px solid #baae93;border-radius:4px}
+.index-entry{display:flex;align-items:baseline;gap:8px;padding:10px 0;border-bottom:1px dotted var(--rule);text-decoration:none}.index-entry:hover{text-decoration:underline}.index-entry time{font-size:.77rem;white-space:nowrap;color:#62513f}
+#search{max-width:540px}h1{font-size:clamp(30px,4vw,48px);color:var(--red);margin:.4em 0}
+article,form{padding:clamp(16px,3vw,34px);max-width:820px;margin:14px 0;border-top:4px solid var(--leaf)}article h2{font-size:32px;margin:0;color:var(--red)}article h3{color:var(--leaf);margin-bottom:2px}
+article p{white-space:pre-line;overflow-wrap:anywhere;margin:4px 0 14px}.english-name{font:italic 20px Georgia,serif}.meta,footer{color:#675b48}.masam-line{color:var(--red)}form label{margin:14px 0}textarea{min-height:90px}
+.notice{background:#dce8d4;padding:12px}footer{border-top:3px double var(--rule);margin-top:35px}footer span{color:var(--red)}
+@media(max-width:800px){.calendar-spread{grid-template-columns:1fr}.calendar-index .selectors{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.calendar-index{padding:12px}}
+@media(max-width:560px){.brand{display:block}.brand span{font-size:26px}.brand small,nav .action small{display:block}.brand small{font-size:9px}.action{padding:6px 12px}nav .action{display:block;text-align:center}.masthead{min-height:140px;padding:20px 14px}.masthead div{width:75%}.masthead h1{font-size:clamp(25px,6vw,32px)}.masthead p{font-size:15px}.muggu{width:27%;right:0}.pager{padding:10px 5px}.pager span{font-size:.76rem}.day{min-height:58px;padding:5px 3px}.day b{font-size:1.15rem}.festival,.boundary{font-size:.68rem}.boundary{overflow-wrap:anywhere}th span{font-size:.86rem}.calendar-spread{gap:12px}}

@@ -7,7 +7,8 @@ const pad = n => String(n).padStart(2, '0');
 const monthOf = date => date.getFullYear() + '-' + pad(date.getMonth() + 1);
 const dateOf = iso => new Date(iso + 'T12:00:00');
 const format = (iso, options) => dateOf(iso).toLocaleDateString('en-IN', options);
-const nameOf = entry => entry.en || entry.te;
+const nameOf = entry => entry.te || entry.en;
+const bilingualName = entry => [entry.te, entry.en].filter(Boolean).join(' · ');
 const now = new Date();
 const today = monthOf(now) + '-' + pad(now.getDate());
 let entries = [], months = [], month = monthOf(now), message = '';
@@ -36,7 +37,7 @@ function cell(day, lunar) {
   const period = masamOn(day);
   const boundary = period?.start === day;
   const events = byDay.get(day) || [];
-  const names = events.map(nameOf).join(' · ');
+  const names = events.map(bilingualName).join(' · ');
   const label = format(day, {dateStyle:'full'}) + (names ? ', ' + names : ', share a tradition');
   return '<td><a class="day '+(events.length ? 'occasion' : '')+'" href="#day/'+day+
     '" aria-label="'+escapeHTML(label)+'" '+(day===today?'aria-current="date"':'')+'><b>'+i+'</b>'+
@@ -71,17 +72,22 @@ function calendar(lunar) {
   const title = lunar ? lunar.te+' · '+lunar.en : format(start,{month:'long',year:'numeric'});
   const subtitle = lunar ? [start,end].map(d=>format(d,{dateStyle:'medium'})).join(' – ') :
     overlapping.map(p=>p.te+' · '+p.en).join(' / ');
+  const recorded = entries.filter(entry => entry.day >= start && entry.day <= end);
+  const festivalLinks = recorded.map(entry => '<a class="index-entry" href="#entry/'+entry.id+'"><time datetime="'+entry.day+'">'+
+    format(entry.day,{day:'numeric',month:'short'})+'</time><span>'+escapeHTML(bilingualName(entry))+'</span></a>').join('');
   app.innerHTML = (message?'<p role="status" class="notice">'+message+'</p>':'')+
-    '<div class="masthead"><div><h1 lang="te">పండుగల క్యాలెండర్</h1><p>Telugu festival calendar</p></div><i class="muggu" aria-hidden="true"></i></div>'+
-    '<div class="toolbar"><div class="pager">'+arrow(-1,'Previous month','‹')+'<div><h2>'+title+'</h2><span>'+subtitle+'</span></div>'+arrow(1,'Next month','›')+'</div>'+
+    '<div class="masthead"><div><h1 lang="te">మన ఊరి పండుగలు</h1><p>A community calendar of Telugu festivals</p></div><i class="muggu" aria-hidden="true"></i></div>'+
+    '<div class="calendar-spread"><div class="calendar-sheet"><div class="pager">'+arrow(-1,'Previous month','‹')+'<div><h2>'+title+'</h2><span>'+subtitle+'</span></div>'+arrow(1,'Next month','›')+'</div>'+
+    '<table aria-label="'+title+' festival calendar"><thead><tr>'+['సోమ Mon','మంగళ Tue','బుధ Wed','గురు Thu','శుక్ర Fri','శని Sat','ఆది Sun'].map(d=>'<th scope="col"><span lang="te">'+d.split(' ')[0]+'</span>'+d.split(' ')[1]+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
+    '</div><aside class="calendar-index"><h2><span lang="te">నెల ఎంచుకోండి</span><small>Browse months</small></h2><div class="selectors">'+
     '<label>Gregorian month<input id="jump" type="month" value="'+month+'"></label>'+
     (options.length?'<label>తెలుగు మాసం · Telugu month<select id="masam"><option value="">Choose a masam</option>'+options.map(p=>
       '<option value="'+p.start+'" '+(p===lunar?'selected':'')+'>'+p.te+' · '+p.en+' ('+p.start.slice(0,4)+')</option>').join('')+'</select></label>':'')+
     '<label>Recorded months<select id="recorded"><option value="">Choose a month</option>'+months.map(m=>'<option value="'+m+'">'+
-    format(m+'-01',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label></div>'+
-    '<table aria-label="'+title+' festival calendar"><thead><tr>'+['సోమ Mon','మంగళ Tue','బుధ Wed','గురు Thu','శుక్ర Fri','శని Sat','ఆది Sun'].map(d=>'<th scope="col"><span lang="te">'+d.split(' ')[0]+'</span>'+d.split(' ')[1]+'</th>').join('')+
-    '</tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
-    (entries.some(r=>start<=r.day && r.day<=end)?'':'<p>No traditions have been recorded for this month. Select a date to share the first.</p>')+
+    format(m+'-01',{month:'long',year:'numeric'})+'</option>').join('')+'</select></label>'+
+    '</div><h2><span lang="te">ఈ నెల పండుగలు</span><small>Festivals this month</small></h2>'+
+    (festivalLinks || '<p>Know a local tradition for this month? Select its date to share it.</p>')+'</aside></div>'+
     '<label>Find a festival or place<input id="search" type="search" placeholder="English or తెలుగు"></label><div id="matches" aria-live="polite"></div>';
   const selector=app.querySelector('#masam');
   if(selector) selector.onchange=()=>{if(selector.value) location.hash='masam/'+selector.value;};
@@ -96,9 +102,9 @@ function section(title, body, lang) {
   return body?'<section><h3>'+title+'</h3><p '+(lang?'lang="'+lang+'"':'')+'>'+escapeHTML(body)+'</p></section>':'';
 }
 function detail(r) {
-  return '<article><h2>'+escapeHTML(nameOf(r))+'</h2>'+(r.en&&r.te?'<p lang="te">'+escapeHTML(r.te)+'</p>':'')+
+  return '<article><h2 '+(r.te?'lang="te"':'')+'>'+escapeHTML(nameOf(r))+'</h2>'+(r.en&&r.te?'<p class="english-name">'+escapeHTML(r.en)+'</p>':'')+
     '<p class="meta">'+[r.masam,r.place,r.community].filter(Boolean).map(escapeHTML).join(' · ')+'</p>'+
-    section('Festival account',r.story)+section('తెలుగులో',r.telugu,'te')+section('Significance',r.significance)+section('Cultural facts and customs',r.customs)+
+    section('తెలుగులో',r.telugu,'te')+section('Festival account',r.story)+section('ప్రాముఖ్యం · Significance',r.significance)+section('ఆచారాలు · Cultural facts and customs',r.customs)+
     '<p class="meta">'+[r.origin?'Historical archive date':'Community record',r.credit,r.source].filter(Boolean).map(escapeHTML).join(' · ')+'</p>'+
     (r.archive_reference && /^https:\/\//.test(r.archive_reference)?'<p><a href="'+escapeHTML(r.archive_reference)+'">Read the cultural reference</a></p>':'')+
     '<a href="#share/'+r.id+'">Suggest a correction</a></article>';
@@ -113,8 +119,8 @@ function dayView(day, records) {
     '<a class="action" href="#contribute/'+day+'">Share a tradition for this date</a>';
 }
 function form(item, day) {
-  app.innerHTML='<a href="#month/'+month+'">← Calendar</a><h1>'+(item?'Suggest a correction':'Share a tradition')+
-    '</h1><p>Include a festival name and an account in Telugu or English. Each contribution goes to a reviewer before publication.</p><form>'+
+  app.innerHTML='<a href="#month/'+month+'">← Calendar</a><h1 lang="te">'+(item?'సవరణ సూచించండి':'మీ ఊరి పండుగ')+
+    '</h1><p>'+ (item?'Suggest a correction. ':'Share a local tradition. ') +'Include a festival name and an account in Telugu or English. Each contribution goes to a reviewer before publication.</p><form>'+
     Object.entries(fields).map(([key,label])=>{
       const value=escapeHTML(item?.[key] || (key==='day'?day:key==='masam' && !item?masamOn(day)?.en || '':''));
       return '<label>'+label+(narratives.includes(key)?'<textarea maxlength="4000" name="'+key+'">'+value+'</textarea>':
