@@ -9,9 +9,33 @@ const dateOf = iso => new Date(iso + 'T12:00:00');
 const format = (iso, options) => dateOf(iso).toLocaleDateString('en-IN', options);
 const nameOf = entry => entry.te || entry.en;
 const bilingualName = entry => [entry.te, entry.en].filter(Boolean).join(' · ');
-const now = new Date();
-const today = monthOf(now) + '-' + pad(now.getDate());
-let entries = [], months = [], month = monthOf(now), message = '';
+const indiaDate = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+function indianDay(now) {
+  const parts = Object.fromEntries(indiaDate.formatToParts(now).map(p => [p.type, p.value]));
+  return [parts.year, parts.month, parts.day].join('-');
+}
+let today = indianDay(new Date());
+let entries = [], months = [], month = today.slice(0,7), message = '';
+let midnightTimer;
+
+function syncIndianDate() {
+  const now = new Date();
+  const previous = today;
+  today = indianDay(now);
+  if (previous !== today) {
+    if (!location.hash.slice(1) && month !== today.slice(0,7)) {
+      render();
+    } else {
+      app.querySelector('.day[aria-current="date"]')?.removeAttribute('aria-current');
+      app.querySelector('.day[href="#day/'+today+'"]')?.setAttribute('aria-current','date');
+    }
+  }
+  clearTimeout(midnightTimer);
+  const nextMidnight = Date.parse(today+'T00:00:00+05:30') + 86400000;
+  midnightTimer = setTimeout(syncIndianDate, nextMidnight - now.getTime());
+}
 const byDay = new Map();
 const fields = {
   en: 'Festival name in English', te: 'పండుగ పేరు · Telugu name', day: 'Date observed',
@@ -145,6 +169,7 @@ function form(item, day) {
 }
 function render(){
   const [view,id='']=location.hash.slice(1).split('/');
+  if (!view) month=today.slice(0,7);
   const item=entries.find(r=>r.id===Number(id));
   const validDay=/^\d{4}-\d{2}-\d{2}$/.test(id)&&!Number.isNaN(+dateOf(id));
   if(view==='day'&&validDay)dayView(id,byDay.get(id)||[]);
@@ -167,10 +192,10 @@ async function start(){
       byDay.get(row.day).push(row);
     }
     months=[...new Set(entries.map(r=>r.day.slice(0,7)))].sort();
-    if(months.length&&!months.includes(month)){
-      const nearest=entries.reduce((a,b)=>Math.abs(dateOf(a.day)-now)<=Math.abs(dateOf(b.day)-now)?a:b);
-      month=nearest.day.slice(0,7);
-    }
+    today = indianDay(new Date());
+    syncIndianDate();
+    window.addEventListener('pageshow',syncIndianDate);
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden) syncIndianDate();});
     render();window.addEventListener('hashchange',()=>{render();app.focus();});
   } catch {app.innerHTML='<p>The calendar could not load.</p><button id="retry">Try again</button>';document.querySelector('#retry').onclick=()=>location.reload();}
 }

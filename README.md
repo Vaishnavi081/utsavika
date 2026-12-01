@@ -12,7 +12,7 @@ Public submissions enter a pending queue. Run `flask --app app pending` and `fla
 
 ## Using the calendar
 
-The opening month contains a recorded festival when the current month has no entries. Use the arrows, month picker, recorded-month selector or bilingual search to explore other dates. Hover or focus a marked date to preview its festivals. Select a day to read all its accounts and share a local tradition. Readers can suggest corrections and contribute significance, customs and sources for review. Historical dates stay attached to the year and place recorded.
+The calendar opens in the current Gregorian month in India Standard Time. The today marker follows midnight in India, and shared links open the selected month or date. Use the arrows, month picker, recorded-month selector or bilingual search to explore other dates. Hover or focus a marked date to preview its festivals. Select a day to read all its accounts and share a local tradition. Readers can suggest corrections and contribute significance, customs and sources for review. Historical dates stay attached to the year and place recorded.
 
 ### Telugu months
 
