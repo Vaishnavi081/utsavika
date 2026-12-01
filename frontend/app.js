@@ -76,7 +76,7 @@ function calendar(lunar) {
   const festivalLinks = recorded.map(entry => '<a class="index-entry" href="#entry/'+entry.id+'"><time datetime="'+entry.day+'">'+
     format(entry.day,{day:'numeric',month:'short'})+'</time><span>'+escapeHTML(bilingualName(entry))+'</span></a>').join('');
   app.innerHTML = (message?'<p role="status" class="notice">'+message+'</p>':'')+
-    '<div class="masthead"><div><h1 lang="te">మన ఊరి పండుగలు</h1><p>A community calendar of Telugu festivals</p></div><i class="muggu" aria-hidden="true"></i></div>'+
+    '<div class="masthead"><div><h1 lang="te">తెలుగు పండుగలు</h1><p>A community calendar of Telugu festivals</p></div><i class="muggu" aria-hidden="true"></i></div>'+
     '<div class="calendar-spread"><div class="calendar-sheet"><div class="pager">'+arrow(-1,'Previous month','‹')+'<div><h2>'+title+'</h2><span>'+subtitle+'</span></div>'+arrow(1,'Next month','›')+'</div>'+
     '<table aria-label="'+title+' festival calendar"><thead><tr>'+['సోమ Mon','మంగళ Tue','బుధ Wed','గురు Thu','శుక్ర Fri','శని Sat','ఆది Sun'].map(d=>'<th scope="col"><span lang="te">'+d.split(' ')[0]+'</span>'+d.split(' ')[1]+'</th>').join('')+
     '</tr></thead><tbody>'+rows.join('')+'</tbody></table>'+
